@@ -4,8 +4,10 @@ let handPose;
 let faces = [];
 let hands = [];
 let earringImages = []; // 儲存 5 種耳環圖片
+let faceOverlayImage; // 新增：臉部覆蓋圖片
 let currentEarringIndex = 0; // 當前使用的耳環索引 (0-4)
 let earringSize = 40; // 耳環顯示大小
+let faceSize = 150; // 新增：臉部圖片顯示大小
 
 function preload() {
   // 載入 ml5.faceMesh 模型
@@ -19,6 +21,8 @@ function preload() {
   earringImages[2] = loadImage('pic/acc3_tassel.png');
   earringImages[3] = loadImage('pic/acc4_jade.png');
   earringImages[4] = loadImage('pic/acc5_phoenix.png');
+  // 載入臉部覆蓋圖片
+  faceOverlayImage = loadImage('pic/4379901.png');
 }
 
 function setup() {
@@ -82,6 +86,15 @@ function draw() {
   if (faces.length > 0) {
     let face = faces[0];
     
+    // 繪製臉部覆蓋圖片 (以鼻尖索引 1 為中心)
+    let noseTip = face.keypoints[1];
+    if (noseTip) {
+      let nx = map(noseTip.x, 0, capture.width, -w / 2, w / 2);
+      let ny = map(noseTip.y, 0, capture.height, -h / 2, h / 2);
+      // 在鼻尖位置顯示新圖片
+      image(faceOverlayImage, nx, ny, faceSize, faceSize);
+    }
+
     // MediaPipe FaceMesh 索引：234 為右耳區域, 454 為左耳區域 (相對於攝影機視角)
     // 這些點大致對應到耳垂附近
     let rightEarlobe = face.keypoints[234];
