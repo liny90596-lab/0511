@@ -22,7 +22,11 @@ function preload() {
   earringImages[3] = loadImage('pic/acc4_jade.png');
   earringImages[4] = loadImage('pic/acc5_phoenix.png');
   // 載入臉部覆蓋圖片
-  faceOverlayImage = loadImage('pic/4379901.png');
+  faceOverlayImage = loadImage('pic/4379901.png', () => {
+    console.log('faceOverlayImage loaded successfully.');
+  }, (err) => {
+    console.error('Failed to load faceOverlayImage:', err);
+  });
 }
 
 function setup() {
@@ -91,6 +95,11 @@ function draw() {
     if (noseTip) {
       let nx = map(noseTip.x, 0, capture.width, -w / 2, w / 2);
       let ny = map(noseTip.y, 0, capture.height, -h / 2, h / 2);
+      
+      // --- DEBUGGING: Draw a red rectangle at the nose tip position ---
+      fill(255, 0, 0, 150); // 半透明紅色
+      noStroke();
+      rect(nx, ny, faceSize, faceSize);
       // 在鼻尖位置顯示新圖片
       image(faceOverlayImage, nx, ny, faceSize, faceSize);
     }
@@ -124,6 +133,16 @@ function windowResized() {
 // 取得辨識結果的回呼函式
 function gotFaces(results) {
   faces = results;
+  if (faces.length > 0) {
+    console.log('Faces detected:', faces.length);
+    if (faces[0].keypoints[1]) {
+      console.log('Nose tip detected at:', faces[0].keypoints[1].x, faces[0].keypoints[1].y);
+    } else {
+      console.log('Nose tip (keypoint 1) not detected for the first face.');
+    }
+  } else {
+    console.log('No faces detected.');
+  }
 }
 
 // 取得手部辨識結果的回呼函式
